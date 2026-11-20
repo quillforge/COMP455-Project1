@@ -1,0 +1,106 @@
+import csv
+import math
+import multiprocessing
+import os
+
+
+#################################################
+def make_chunks(path, n):
+    file_size = os.path.getsize(path)
+
+    chunk_size = math.floor(file_size / n) + 1
+
+    chunks = []
+    for i in range(0, file_size, chunk_size):
+        chunks.append((i, min(i + chunk_size, file_size)))
+
+    return chunks
+
+
+#################################################
+
+def map_and_combine(file_path, chunk_start, chunk_end, links, counter_key, skip_header=""):
+    map = {}
+
+    counter_key = int(counter_key)
+
+    with open(file_path, 'rb') as file:
+        if chunk_start:
+            file.seek(chunk_start - 1)
+            file.readline()  # this line was read by previous process
+
+        while file.tell() < chunk_end:
+            line = file.readline()
+
+            if not line:
+                break
+
+            # we have a line to process
+            line = line.decode("utf-8")
+            data = next(csv.reader([line]))
+
+            if len(data) < 7:
+                # skip lines that missing data
+                continue
+
+            if skip_header != "" and data[0] == skip_header:
+                # skip headers
+                continue
+
+            if counter_key >= len(data) or data[counter_key].strip() == "":
+                continue
+
+            if not data[counter_key].isnumeric():
+                continue
+
+            for link_from, link_to in links:
+                link_from = int(link_from)
+                link_to = int(link_to)
+
+                if link_from >= len(data) or data[link_from].strip() == "":
+                    continue
+
+                if link_to >= len(data) or data[link_to].strip() == "":
+                    continue
+
+                if (data[link_from], data[link_to]) not in map:
+                    map[(data[link_from], data[link_to])] = 0
+
+                map[(data[link_from], data[link_to])] += float(data[counter_key])
+
+    return map
+
+
+#################################################
+
+def data_reduce(data):
+    totals = {}
+
+    for datum in data:
+        for key, value in datum.items():  # key: (from, to), value: bytes
+            if key not in totals:
+                totals[key] = 0
+            totals[key] += value
+
+    return totals
+
+
+#################################################
+
+def parse(path, links, counter_key, skip_header="", chunks=0):
+    if chunks > 0:
+        chunks = make_chunks(path, int(chunks))
+    else:
+        chunks = make_chunks(path, os.cpu_count())
+
+    pool_args = []
+    for chunk in chunks:
+        pool_args.append((path, chunk[0], chunk[1], links, counter_key, skip_header))
+
+    # use parallel processing
+    with multiprocessing.Pool(processes=os.cpu_count()) as pool:
+        results = pool.starmap(map_and_combine, pool_args)
+
+    totals = data_reduce(results)
+
+    return totals
