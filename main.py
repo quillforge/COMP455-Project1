@@ -19,11 +19,15 @@ def main():
         (2, 4),  # source_ip -> protocol
         (4, 5),  # protocol -> destination_port
         (5, 3),  # destination_port -> destination_ip
+
+       # (3,5) # destination_ip -> destination_port
     ]
 
     counter_key = 6  # bytes_transferred
 
-    results = data_processor.parse(path, links, counter_key, skip_header)
+    columns_in_file = 7
+
+    results = data_processor.parse(path, links, columns_in_file, counter_key, skip_header)
 
     elapsed = time.perf_counter() - start
 
@@ -37,17 +41,6 @@ def main():
     indexes = {}
     for index, name in enumerate(node_names):
         indexes[name] = index
-
-
-    # print(node_names)
-    #
-    # print("\n\n")
-    #
-    # print(indexes)
-    #
-    # print("\n\n")
-    #
-    # print(list(results.values()))
 
 
     src = []

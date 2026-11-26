@@ -19,10 +19,11 @@ def make_chunks(path, n):
 
 #################################################
 
-def map_and_combine(file_path, chunk_start, chunk_end, links, counter_key, skip_header=""):
+def map_and_combine(file_path, chunk_start, chunk_end, links, columns_in_file, counter_key, skip_header=""):
     map = {}
 
     counter_key = int(counter_key)
+    columns_in_file = int(columns_in_file)
 
     with open(file_path, 'rb') as file:
         if chunk_start:
@@ -39,7 +40,9 @@ def map_and_combine(file_path, chunk_start, chunk_end, links, counter_key, skip_
             line = line.decode("utf-8")
             data = next(csv.reader([line]))
 
-            if len(data) < 7:
+            count_value = 0
+
+            if len(data) < columns_in_file:
                 # skip lines that missing data
                 continue
 
@@ -47,11 +50,11 @@ def map_and_combine(file_path, chunk_start, chunk_end, links, counter_key, skip_
                 # skip headers
                 continue
 
-            if counter_key >= len(data) or data[counter_key].strip() == "":
-                continue
+            if counter_key > columns_in_file - 1 or data[counter_key].strip() == "" or not data[counter_key].isnumeric():
+                count_value = 1
 
-            if not data[counter_key].isnumeric():
-                continue
+            if count_value == 0:
+                count_value = float(data[counter_key])
 
             for link_from, link_to in links:
                 link_from = int(link_from)
@@ -66,7 +69,9 @@ def map_and_combine(file_path, chunk_start, chunk_end, links, counter_key, skip_
                 if (data[link_from], data[link_to]) not in map:
                     map[(data[link_from], data[link_to])] = 0
 
-                map[(data[link_from], data[link_to])] += float(data[counter_key])
+
+
+                map[(data[link_from], data[link_to])] += count_value
 
     return map
 
@@ -87,7 +92,7 @@ def data_reduce(data):
 
 #################################################
 
-def parse(path, links, counter_key, skip_header="", chunks=0):
+def parse(path, links, columns_in_file, counter_key, skip_header="", chunks=0):
     if chunks > 0:
         chunks = make_chunks(path, int(chunks))
     else:
@@ -95,7 +100,7 @@ def parse(path, links, counter_key, skip_header="", chunks=0):
 
     pool_args = []
     for chunk in chunks:
-        pool_args.append((path, chunk[0], chunk[1], links, counter_key, skip_header))
+        pool_args.append((path, chunk[0], chunk[1], links, columns_in_file, counter_key, skip_header))
 
     # use parallel processing
     with multiprocessing.Pool(processes=os.cpu_count()) as pool:
