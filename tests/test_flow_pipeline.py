@@ -1,6 +1,5 @@
 import csv
 import sys
-import time
 from pathlib import Path
 
 import plotly.graph_objects as go
@@ -11,10 +10,12 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import data_processor  # noqa: E402
+
 from main import (  # noqa: E402
-    DEFAULT_COUNTER_KEY,
-    DEFAULT_LINKS,
-    DEFAULT_SKIP_HEADER,
+    COUNTER_KEY,
+    COLUMNS_IN_FILE,
+    LINKS,
+    SKIP_HEADER,
     build_sankey_data,
     create_sankey_figure,
     parse_flow_data,
@@ -63,7 +64,7 @@ def test_missing_source_destination_port_protocol(tmp_path: Path):
     csv_path = write_flows_csv(tmp_path / "missing_fields.csv", rows)
 
     results = data_processor.parse(
-        csv_path, DEFAULT_LINKS, DEFAULT_COUNTER_KEY, DEFAULT_SKIP_HEADER, chunks=1
+        csv_path, LINKS, COLUMNS_IN_FILE, COUNTER_KEY, SKIP_HEADER, chunks=1
     )
 
     assert results[("10.0.0.1", "TCP")] == 100.0
@@ -93,7 +94,7 @@ def test_malformed_rows_and_invalid_counters(tmp_path: Path):
     csv_path = write_flows_csv(tmp_path / "malformed.csv", rows)
 
     results = data_processor.parse(
-        csv_path, DEFAULT_LINKS, DEFAULT_COUNTER_KEY, DEFAULT_SKIP_HEADER, chunks=1
+        csv_path, LINKS, COLUMNS_IN_FILE, COUNTER_KEY, SKIP_HEADER, chunks=1
     )
 
     assert results == {
@@ -161,7 +162,7 @@ def test_heavy_skew_single_target(tmp_path: Path, skew_field: str, skew_value: s
 
     csv_path = write_flows_csv(tmp_path / f"skew_{skew_field}.csv", rows)
     results = data_processor.parse(
-        csv_path, DEFAULT_LINKS, DEFAULT_COUNTER_KEY, DEFAULT_SKIP_HEADER, chunks=2
+        csv_path, LINKS, COLUMNS_IN_FILE, COUNTER_KEY, SKIP_HEADER, chunks=2
     )
 
     if skew_field == "port":
@@ -206,10 +207,10 @@ def test_chunk_counts_produce_identical_totals(tmp_path: Path):
     csv_path = write_flows_csv(tmp_path / "chunk_check.csv", rows)
 
     single_chunk = data_processor.parse(
-        csv_path, DEFAULT_LINKS, DEFAULT_COUNTER_KEY, DEFAULT_SKIP_HEADER, chunks=1
+        csv_path, LINKS, COLUMNS_IN_FILE, COUNTER_KEY, SKIP_HEADER, chunks=1
     )
     multi_chunk = data_processor.parse(
-        csv_path, DEFAULT_LINKS, DEFAULT_COUNTER_KEY, DEFAULT_SKIP_HEADER, chunks=7
+        csv_path, LINKS, COLUMNS_IN_FILE, COUNTER_KEY, SKIP_HEADER, chunks=7
     )
 
     assert single_chunk == multi_chunk

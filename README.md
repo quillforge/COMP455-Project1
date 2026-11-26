@@ -23,38 +23,37 @@ will read and process
 ```python
     path = "08_network_flows.csv"
 ```
-- `links` - array of tuples, link pairs from-to for the Sankey diagram, 
+- `LINKS` - array of tuples, link pairs from-to for the Sankey diagram, 
 the numbers are the index values of columns in file
 
 ```python
-     links = [
+     LINKS = [
             (2, 4),  # source_ip -> protocol
             (4, 5),  # protocol -> destination_port
             (5, 3),  # destination_port -> destination_ip
         ]
 ```
 
-- `counter_key` - index of the column in file used to calculate 
+- `COUNTER_KEY` - index of the column in file used to calculate 
 the weight (width) of the link. 
-If column index is higher than `columns_in_file - 1` or its value is not numeric, 
-calculated value for column will be set to 1
+If column index is higher than `COLUMNS_IN_FILE - 1` calculated value for column will be set to 1
 
 
 ```python
-   counter_key = 6  # bytes_transferred
+   COUNTER_KEY = 6  # bytes_transferred
 ```
 
-- `columns_in_file` - amount of columns in file. Used for validation. 
+- `COLUMNS_IN_FILE` - amount of columns in file. Used for validation. 
 Line is skipped if it has fewer values if specified here. Seven columns in given dataset:
 
 ```python
-    columns_in_file = 7
+    COLUMNS_IN_FILE = 7
 ```
 
 
- - `skip_header` - value of from the first column of the file header, 
+ - `SKIP_HEADER` - value of from the first column of the file header, 
 used to identify and skip header line
 
 ```python
-    skip_header = "flow_id"
+    SKIP_HEADER = "flow_id"
 ```

@@ -40,8 +40,6 @@ def map_and_combine(file_path, chunk_start, chunk_end, links, columns_in_file, c
             line = line.decode("utf-8")
             data = next(csv.reader([line]))
 
-            count_value = 0
-
             if len(data) < columns_in_file:
                 # skip lines that missing data
                 continue
@@ -50,10 +48,11 @@ def map_and_combine(file_path, chunk_start, chunk_end, links, columns_in_file, c
                 # skip headers
                 continue
 
-            if counter_key > columns_in_file - 1 or data[counter_key].strip() == "" or not data[counter_key].isnumeric():
+            if counter_key > columns_in_file - 1:
                 count_value = 1
-
-            if count_value == 0:
+            elif data[counter_key].strip() == "" or not data[counter_key].isnumeric():
+                continue
+            else:
                 count_value = float(data[counter_key])
 
             for link_from, link_to in links:

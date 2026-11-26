@@ -3,7 +3,12 @@ import plotly.graph_objects as go
 
 import data_processor
 
-DEFAULT_LINKS = [
+PATH = "08_network_flows.csv"
+# test alternative files
+#PATH = "small_network_flows.csv" # 30 rows
+#PATH = "big_network_flows.csv" # 11M rows
+
+LINKS = [
     (2, 4),  # source_ip -> protocol
     (4, 5),  # protocol -> destination_port
     (5, 3),  # destination_port -> destination_ip
@@ -11,23 +16,23 @@ DEFAULT_LINKS = [
     # (3,5) # destination_ip -> destination_port
 ]
 
-DEFAULT_COUNTER_KEY = 6  # bytes_transferred
+COUNTER_KEY = 6  # bytes_transferred
 
 COLUMNS_IN_FILE = 7
 
-DEFAULT_SKIP_HEADER = "flow_id"
+SKIP_HEADER = "flow_id"
 
 
 def parse_flow_data(
         path: str,
-        links=None,
-        counter_key: int = DEFAULT_COUNTER_KEY,
+        links = None,
+        counter_key: int = COUNTER_KEY,
         columns_in_file: int = COLUMNS_IN_FILE,
-        skip_header: str = DEFAULT_SKIP_HEADER,
+        skip_header: str = SKIP_HEADER,
 ) -> tuple[dict[tuple[str, str], float], float]:
     """Parse network flow logs and return aggregated results along with elapsed time."""
     if links is None:
-        links = DEFAULT_LINKS
+        links = LINKS
 
     start = time.perf_counter()
     results = data_processor.parse(path, links, columns_in_file, counter_key, skip_header)
@@ -84,13 +89,9 @@ def create_sankey_figure(
     return fig
 
 
-def main(path: str = "08_network_flows.csv") -> None:
-    # Alternative test datasets:
-    # path = "big_network_flows.csv"
-    # path = "small_network_flows.csv"
-
-    results, elapsed = parse_flow_data(path)
-    fig = create_sankey_figure(path, results, elapsed)
+def main() -> None:
+    results, elapsed = parse_flow_data(PATH)
+    fig = create_sankey_figure(PATH, results, elapsed)
     fig.show()
 
 
