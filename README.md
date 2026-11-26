@@ -1,13 +1,13 @@
 # COMP-455 Group 1 Project
 
 
-This program uses Plotly library that can be installed by: 
+This program uses Plotly and Pytest. Both can be installed using command: 
 
 ```cmd
     pip install -r requirements.txt
 ```
 
-To run:
+### To run program:
 
 ```cmd
     python main.py
@@ -17,12 +17,12 @@ showing inter-network traffic flow.
 
 Inside main.py there are several variables that control outcoming result:
 
-- `path` - a string variable, that controls which program 
-will read and process
+- `PATH` - a string variable, that controls which file will read and process
 
 ```python
-    path = "08_network_flows.csv"
+    PATH = "08_network_flows.csv"
 ```
+
 - `LINKS` - array of tuples, link pairs from-to for the Sankey diagram, 
 the numbers are the index values of columns in file
 
@@ -56,4 +56,11 @@ used to identify and skip header line
 
 ```python
     SKIP_HEADER = "flow_id"
+```
+
+
+### To run test suite:
+
+```cmd
+    python -m pytest tests
 ```
