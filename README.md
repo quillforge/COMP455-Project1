@@ -73,3 +73,10 @@ used to identify and skip header line
 ```cmd
     python -m pytest tests
 ```
+
+### Known bugs and issues: 
+
+Sometimes Plotly opens the diagram page, but it appears as all white blank page. 
+Click with mouse on the page makes diagram visible. 
+This issue appears randomly and so far was observed only on one of 3 displays connected to the same PC 
+while never observed on two others.
