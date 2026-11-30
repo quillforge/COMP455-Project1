@@ -12,14 +12,16 @@ if str(PROJECT_ROOT) not in sys.path:
 import data_processor  # noqa: E402
 
 from main import (  # noqa: E402
-    COUNTER_KEY,
-    COLUMNS_IN_FILE,
-    LINKS,
-    SKIP_HEADER,
     build_sankey_data,
     create_sankey_figure,
     parse_flow_data,
 )
+
+COUNTER_KEY = 6
+COLUMNS_IN_FILE = 7
+SKIP_HEADER = "flow_id"
+LINKS = [(2, 4), (4, 5), (5, 3)]
+FILTERS = []
 
 HEADER = [
     "flow_id",
@@ -64,7 +66,7 @@ def test_missing_source_destination_port_protocol(tmp_path: Path):
     csv_path = write_flows_csv(tmp_path / "missing_fields.csv", rows)
 
     results = data_processor.parse(
-        csv_path, LINKS, COLUMNS_IN_FILE, COUNTER_KEY, SKIP_HEADER, chunks=1
+        csv_path, LINKS, COLUMNS_IN_FILE, COUNTER_KEY, SKIP_HEADER, FILTERS, chunks=1
     )
 
     assert results[("10.0.0.1", "TCP")] == 100.0
@@ -94,7 +96,7 @@ def test_malformed_rows_and_invalid_counters(tmp_path: Path):
     csv_path = write_flows_csv(tmp_path / "malformed.csv", rows)
 
     results = data_processor.parse(
-        csv_path, LINKS, COLUMNS_IN_FILE, COUNTER_KEY, SKIP_HEADER, chunks=1
+        csv_path, LINKS, COLUMNS_IN_FILE, COUNTER_KEY, SKIP_HEADER, FILTERS, chunks=1
     )
 
     assert results == {
@@ -162,7 +164,7 @@ def test_heavy_skew_single_target(tmp_path: Path, skew_field: str, skew_value: s
 
     csv_path = write_flows_csv(tmp_path / f"skew_{skew_field}.csv", rows)
     results = data_processor.parse(
-        csv_path, LINKS, COLUMNS_IN_FILE, COUNTER_KEY, SKIP_HEADER, chunks=2
+        csv_path, LINKS, COLUMNS_IN_FILE, COUNTER_KEY, SKIP_HEADER, FILTERS, chunks=2
     )
 
     if skew_field == "port":
@@ -207,10 +209,10 @@ def test_chunk_counts_produce_identical_totals(tmp_path: Path):
     csv_path = write_flows_csv(tmp_path / "chunk_check.csv", rows)
 
     single_chunk = data_processor.parse(
-        csv_path, LINKS, COLUMNS_IN_FILE, COUNTER_KEY, SKIP_HEADER, chunks=1
+        csv_path, LINKS, COLUMNS_IN_FILE, COUNTER_KEY, SKIP_HEADER, FILTERS, chunks=1
     )
     multi_chunk = data_processor.parse(
-        csv_path, LINKS, COLUMNS_IN_FILE, COUNTER_KEY, SKIP_HEADER, chunks=7
+        csv_path, LINKS, COLUMNS_IN_FILE, COUNTER_KEY, SKIP_HEADER, FILTERS, chunks=7
     )
 
     assert single_chunk == multi_chunk
@@ -233,7 +235,7 @@ def test_large_dataset_runtime_and_skew_slowdown(tmp_path: Path):
     ]
     csv_path = write_flows_csv(tmp_path / "large_skewed.csv", rows)
 
-    results, elapsed = parse_flow_data(csv_path)
+    results, elapsed = parse_flow_data(csv_path, links=LINKS, filters=FILTERS)
 
     assert results[("443", "10.255.255.1")] > 0
     # Adjust this ceiling if running on very low-power CI containers

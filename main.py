@@ -12,8 +12,6 @@ LINKS = [
     (2, 4),  # source_ip -> protocol
     (4, 5),  # protocol -> destination_port
     (5, 3),  # destination_port -> destination_ip
-
-    # (3,5) # destination_ip -> destination_port
 ]
 
 COUNTER_KEY = 6  # bytes_transferred
@@ -22,6 +20,10 @@ COLUMNS_IN_FILE = 7
 
 SKIP_HEADER = "flow_id"
 
+FILTERS = [
+    # (5, "53") # (column, value)
+]
+
 
 def parse_flow_data(
         path: str,
@@ -29,13 +31,17 @@ def parse_flow_data(
         counter_key: int = COUNTER_KEY,
         columns_in_file: int = COLUMNS_IN_FILE,
         skip_header: str = SKIP_HEADER,
+        filters = None
 ) -> tuple[dict[tuple[str, str], float], float]:
     """Parse network flow logs and return aggregated results along with elapsed time."""
     if links is None:
         links = LINKS
 
+    if filters is None:
+        filters = FILTERS
+
     start = time.perf_counter()
-    results = data_processor.parse(path, links, columns_in_file, counter_key, skip_header)
+    results = data_processor.parse(path, links, columns_in_file, counter_key, skip_header, filters)
     elapsed = time.perf_counter() - start
     return results, elapsed
 
@@ -47,8 +53,6 @@ def build_sankey_data(
     node_names = sorted({node_name for pair in results for node_name in pair})
     indexes = {name: index for index, name in enumerate(node_names)}
 
-    src = [indexes[source] for source, _ in results]
-    targ = [indexes[target] for _, target in results]
     values = list(results.values())
 
     src = []
@@ -56,8 +60,36 @@ def build_sankey_data(
     for f, t in results:
         src.append(indexes[f])
         targ.append(indexes[t])
+
     return node_names, src, targ, values
 
+def node_totals(results):
+    inbound = {}
+    outbound = {}
+
+    for (source, target), v in results.items():
+        outbound[source] = outbound.get(source, 0) + v
+        inbound[target] = inbound.get(target, 0) + v
+
+    names = set(inbound).union(outbound)
+
+    res = {}
+    for n in names:
+        res[n] = max( inbound.get(n, 0), outbound.get(n, 0) )
+
+    return res
+
+def toHumanValues(n):
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if n < 1000:
+            if  unit == "B":
+                return f"{n:.0f} B"
+            else:
+                return f"{n:.2f} {unit}"
+
+        n /= 1000
+
+    return f"{n:.2f} PB"
 
 def create_sankey_figure(
         path: str,
@@ -65,12 +97,20 @@ def create_sankey_figure(
         elapsed: float,
 ) -> go.Figure:
     """Create a Plotly Sankey figure from aggregated network flow data."""
+
     node_names, src, targ, values = build_sankey_data(results)
+
+    total = sum(values) / len(LINKS)
+    totals = node_totals(results)
+
+    labels = []
+    for name in node_names:
+        labels.append( f"{name}  {toHumanValues(totals[name])} ({totals[name] / total:.2%})" )
 
     fig = go.Figure(
         go.Sankey(
             node=dict(
-                label=node_names,
+                label=labels,
                 pad=8,
                 thickness=15,
             ),

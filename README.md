@@ -58,6 +58,15 @@ used to identify and skip header line
     SKIP_HEADER = "flow_id"
 ```
 
+- `FILTERS` - filter rows by passing column index and value to keep, passing multiple pairs works as logical AND
+
+```python
+ FILTERS = [
+    (5, "53") # (column_index, value) - keep only lines where column 5 has value "53"
+]
+
+```
+
 
 ### To run test suite:
 

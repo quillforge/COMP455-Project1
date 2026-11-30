@@ -19,7 +19,7 @@ def make_chunks(path, n):
 
 #################################################
 
-def map_and_combine(file_path, chunk_start, chunk_end, links, columns_in_file, counter_key, skip_header=""):
+def map_and_combine(file_path, chunk_start, chunk_end, links, columns_in_file, counter_key, skip_header = None, filters = None):
     map = {}
 
     counter_key = int(counter_key)
@@ -44,9 +44,13 @@ def map_and_combine(file_path, chunk_start, chunk_end, links, columns_in_file, c
                 # skip lines that missing data
                 continue
 
-            if skip_header != "" and data[0] == skip_header:
+            if skip_header and data[0] == skip_header:
                 # skip headers
                 continue
+
+            if filters and not row_matches_filter(data, filters):
+                continue
+
 
             if counter_key > columns_in_file - 1:
                 count_value = 1
@@ -74,6 +78,17 @@ def map_and_combine(file_path, chunk_start, chunk_end, links, columns_in_file, c
 
     return map
 
+#################################################
+def row_matches_filter(data, filters):
+    for (column, value) in filters:
+        if column >= len(data):
+            return False
+        if data[column].strip() == "":
+            return False
+        if data[column] != value:
+            return False
+
+    return True
 
 #################################################
 
@@ -91,7 +106,7 @@ def data_reduce(data):
 
 #################################################
 
-def parse(path, links, columns_in_file, counter_key, skip_header="", chunks=0):
+def parse(path, links, columns_in_file, counter_key, skip_header = None, filters = None, chunks=0):
     if chunks > 0:
         chunks = make_chunks(path, int(chunks))
     else:
@@ -99,7 +114,7 @@ def parse(path, links, columns_in_file, counter_key, skip_header="", chunks=0):
 
     pool_args = []
     for chunk in chunks:
-        pool_args.append((path, chunk[0], chunk[1], links, columns_in_file, counter_key, skip_header))
+        pool_args.append((path, chunk[0], chunk[1], links, columns_in_file, counter_key, skip_header, filters))
 
     # use parallel processing
     with multiprocessing.Pool(processes=os.cpu_count()) as pool:
