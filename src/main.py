@@ -3,7 +3,7 @@ import plotly.graph_objects as go
 
 import data_processor
 
-PATH = "08_network_flows.csv"
+PATH = "../08_network_flows.csv"
 # test alternative files
 #PATH = "small_network_flows.csv" # 30 rows
 #PATH = "big_network_flows.csv" # 11M rows
