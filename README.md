@@ -10,6 +10,7 @@ This program uses Plotly and Pytest. Both can be installed using command:
 ### To run program:
 
 ```cmd
+    cd ./src
     python main.py
 ```
 The script will read the file and produce the Sankey diagram 
@@ -20,7 +21,7 @@ Inside main.py there are several variables that control outcoming result:
 - `PATH` - a string variable, that controls which file will read and process
 
 ```python
-    PATH = "08_network_flows.csv"
+    PATH = "../08_network_flows.csv"
 ```
 
 - `LINKS` - array of tuples, link pairs from-to for the Sankey diagram, 
@@ -71,7 +72,8 @@ used to identify and skip header line
 ### To run test suite:
 
 ```cmd
-    python -m pytest tests
+    cd ./src
+    python -m pytest ./tests
 ```
 
 ### Known bugs and issues: 
